@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildLeadPayload, interpretResponse, normalizePhone, validateLead, withPrefix } from './leadData.js';
+import {
+  buildLeadPayload,
+  canShowErrors,
+  interpretResponse,
+  normalizePhone,
+  validateLead,
+  withPrefix,
+} from './leadData.js';
 
 const valid = { name: 'Ana', phone: '600 111 222', service: 'web', message: '', website: '', privacyAccepted: true };
 
@@ -46,6 +53,18 @@ test('cada respuesta hace lo suyo', () => {
   assert.equal(interpretResponse(403, {}).type, 'failed');
   assert.equal(interpretResponse(429, {}).type, 'rate_limited');
   assert.equal(interpretResponse(500, null).type, 'failed');
+});
+
+test('un error que el formulario no puede enseñar pide el aviso general', () => {
+  const shown = (file) => {
+    const html = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+    return [...html.matchAll(/data-error-for="([^"]+)"/g)].map(([, name]) => name);
+  };
+  const calculator = shown('presupuesto.html');
+  assert.equal(canShowErrors({ phone: 'invalid' }, calculator), true);
+  assert.equal(canShowErrors({ message: 'too_long' }, calculator), false);
+  assert.equal(canShowErrors({ phone: 'invalid', service: 'invalid' }, calculator), false);
+  assert.equal(canShowErrors({ message: 'too_long' }, shown('components/contact-form.html')), true);
 });
 
 test('la versión enviada es la de la política publicada', () => {

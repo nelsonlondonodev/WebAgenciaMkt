@@ -123,6 +123,16 @@ export function buildLeadPayload(values, { site, privacyVersion, page, elapsedMs
 }
 
 /**
+ * Un error en un campo sin caja en el formulario no se vería (en la calculadora, el servicio y
+ * el mensaje van ocultos): entonces toca el aviso general.
+ * @param {Record<string, string>} fields
+ * @param {string[]} shownFields - Campos que tienen caja de error en este formulario.
+ */
+export function canShowErrors(fields, shownFields) {
+  return Object.keys(fields).every((name) => shownFields.includes(name));
+}
+
+/**
  * Traduce la respuesta de Waboce a lo que hace la web.
  * @param {number} status
  * @param {{fields?: Record<string, string>}|null} body

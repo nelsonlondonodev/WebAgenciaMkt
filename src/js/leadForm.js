@@ -5,6 +5,7 @@ import { submitLead } from './leadApi.js';
 import {
   VISIBLE_FIELDS,
   buildLeadPayload,
+  canShowErrors,
   errorMessage,
   formatPhone,
   normalizePhone,
@@ -70,6 +71,7 @@ function attachLeadForm(form) {
   const phonePreview = form.querySelector('[data-phone-preview]');
   const prefixSelect = form.querySelector('[name="prefix"]');
   const success = root.querySelector('[data-form-success]');
+  const shownFields = [...form.querySelectorAll('[data-error-for]')].map((box) => box.dataset.errorFor);
   const idleLabel = submitLabel.textContent;
   // No se pone a cero al fallar: Waboce descarta en silencio lo enviado en menos de 2 s.
   const loadedAt = performance.now();
@@ -138,10 +140,10 @@ function attachLeadForm(form) {
       form.hidden = true;
       success.hidden = false;
       success.querySelector('[data-success-title]').focus();
-    } else if (result.type === 'fields') {
+    } else if (result.type === 'fields' && canShowErrors(result.fields, shownFields)) {
       showFieldErrors(form, result.fields);
     } else {
-      setStatus(FAILURES[result.type]);
+      setStatus(FAILURES[result.type] ?? FAILURES.failed);
       status.focus();
     }
   });
