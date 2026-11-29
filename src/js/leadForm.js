@@ -1,4 +1,5 @@
 // src/js/leadForm.js
+import { BUDGET_LEAVE_EVENT } from './budgetRules.js';
 import { CONFIG } from './config.js';
 import { PHONE_PREFIXES } from './data/phonePrefixes.js';
 import { submitLead } from './leadApi.js';
@@ -76,6 +77,7 @@ function attachLeadForm(form) {
   // No se pone a cero al fallar: Waboce descarta en silencio lo enviado en menos de 2 s.
   const loadedAt = performance.now();
   let isSending = false;
+  let attempt = 0;
 
   const setStatus = (message) => {
     statusText.textContent = message;
@@ -93,6 +95,18 @@ function attachLeadForm(form) {
     const phone = normalizePhone(readValues(form).phone);
     phonePreview.textContent = phone ? `Se enviará este número: ${formatPhone(phone)}` : '';
   };
+
+  /** Vuelve a empezar para otro presupuesto. Lo escrito y no enviado se queda. */
+  const restart = () => {
+    attempt += 1;
+    setSending(false);
+    setStatus('');
+    showFieldErrors(form, {});
+    form.hidden = false;
+    success.hidden = true;
+    updatePhonePreview();
+  };
+  document.addEventListener(BUDGET_LEAVE_EVENT, restart);
 
   root.querySelectorAll('[data-lead-whatsapp]').forEach((link) => {
     const text = link.dataset.leadWhatsapp === 'sent' ? CONFIG.LEADS.WHATSAPP_TEXT : CONFIG.CONTACT.WHATSAPP_DEFAULT_MESSAGE;
@@ -124,6 +138,7 @@ function attachLeadForm(form) {
 
     updatePhonePreview();
     setSending(true);
+    const sentAttempt = attempt;
     const result = await submitLead(
       buildLeadPayload(values, {
         site: CONFIG.LEADS.SITE,
@@ -132,10 +147,12 @@ function attachLeadForm(form) {
         elapsedMs: performance.now() - loadedAt,
       })
     );
+    if (result.type === 'success') trackLead();
+    // Se reinició mientras se enviaba: la respuesta ya no es de lo que se ve.
+    if (sentAttempt !== attempt) return;
     setSending(false);
 
     if (result.type === 'success') {
-      trackLead();
       form.reset();
       form.hidden = true;
       success.hidden = false;

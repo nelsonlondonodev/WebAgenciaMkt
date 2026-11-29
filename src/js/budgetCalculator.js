@@ -1,6 +1,7 @@
 // src/js/budgetCalculator.js
 // Interfaz de presupuesto.html. Las reglas de precio están en budgetRules.js.
 import {
+  BUDGET_LEAVE_EVENT,
   calculateBudget,
   formatAmount,
   leadMessage,
@@ -58,6 +59,9 @@ function attachCalculator(root) {
   const show = () => {
     const order = visibleSteps(answers);
     const isDone = index >= order.length;
+    if (!isDone && !result.hidden) {
+      root.dispatchEvent(new CustomEvent(BUDGET_LEAVE_EVENT, { bubbles: true }));
+    }
 
     steps.forEach((step) => {
       step.hidden = isDone || step.dataset.step !== order[index];

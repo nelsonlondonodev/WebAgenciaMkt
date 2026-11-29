@@ -86,6 +86,6 @@ export const CONFIG = {
   // Configuración general de UI
   UI: {
     THEME_KEY: 'theme',
-    APP_VERSION: '26e46f2f',
+    APP_VERSION: 'e96037fb',
   },
 };

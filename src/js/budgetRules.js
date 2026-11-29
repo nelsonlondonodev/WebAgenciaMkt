@@ -3,6 +3,9 @@
 import { CONFIG } from './config.js';
 import { formatPrice } from './pricing.js';
 
+/** Se emite cuando la calculadora sale del resultado: lo escucha el formulario de contacto. */
+export const BUDGET_LEAVE_EVENT = 'budget:leave';
+
 const { PRICING } = CONFIG;
 
 /**
