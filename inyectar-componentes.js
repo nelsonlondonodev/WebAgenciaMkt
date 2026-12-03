@@ -12,6 +12,9 @@
  * - shorts: las tarjetas del carrusel de la home (carruselHome en
  *   src/js/data/videos.js, shortCards.js). Antes cada Short eran ~45 líneas
  *   copiadas a mano.
+ * - relacionados: el «Sigue leyendo» del final de cada artículo
+ *   (src/js/data/articulos.js, relatedArticles.js). Sin él, los artículos
+ *   solo los enlazaba blog.html.
  * - video: el botón-fachada de cada vídeo incrustado en una página, entre
  *   <!-- video:start ID --> y <!-- video:end -->, desde src/js/data/videos.js
  *   (videoFacadeTemplate.js). Antes estaba copiado a mano en cada página.
@@ -30,7 +33,13 @@ const ROOT = __dirname;
 const { renderPortfolioHtml } = require('./src/js/portfolioCards.js');
 const { renderShortsHtml } = require('./src/js/shortCards.js');
 const { renderVideoFacade } = require('./src/js/videoFacadeTemplate.js');
+const { renderRelatedHtml } = require('./src/js/relatedArticles.js');
 const { videos } = require('./src/js/data/videos.js');
+
+// Todos los artículos (y su plantilla) llevan el bloque: si a uno le falta, el build falla.
+const ARTICLE_PAGES = fs
+  .readdirSync(ROOT)
+  .filter((f) => /^articulo-.*\.html$/.test(f) || f === '_template-articulo.html');
 
 function component(name) {
   return () => fs.readFileSync(path.join(ROOT, 'components', `${name}.html`), 'utf8');
@@ -49,6 +58,7 @@ const BLOCKS = {
   shorts: {
     'index.html': () => renderShortsHtml(),
   },
+  relacionados: Object.fromEntries(ARTICLE_PAGES.map((page) => [page, () => renderRelatedHtml(page)])),
 };
 
 // Respeta la sangría del marcador y quita las líneas vacías y los espacios
@@ -119,5 +129,5 @@ if (require.main === module) {
     problems.forEach((p) => console.error(`  ${p}`));
     process.exit(1);
   }
-  console.log('✅ Bloques generados sincronizados (nav, portfolio, shorts y vídeos).');
+  console.log('✅ Bloques generados sincronizados (nav, portfolio, shorts, relacionados y vídeos).');
 }
