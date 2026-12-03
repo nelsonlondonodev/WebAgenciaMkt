@@ -6,8 +6,7 @@
  * - tema: los del mismo tema se recomiendan primero.
  * - fecha: la de publicación; dentro de cada grupo van del más nuevo al más antiguo.
  *
- * Al publicar un artículo, se añade aquí. articulo-redes-sociales-publicidad-local.html
- * queda fuera hasta actualizarlo: aún habla de Fuente el Saz y de «este otoño».
+ * Al publicar un artículo, se añade aquí.
  */
 export const articulos = [
   {
@@ -37,6 +36,13 @@ export const articulos = [
     fecha: '2025-11-22',
     titulo: 'Desbloquea el potencial de tu negocio con la automatización de marketing',
     resumen: 'Cómo la automatización de marketing ahorra tiempo y mejora la atención a tus clientes.',
+  },
+  {
+    url: 'articulo-redes-sociales-publicidad-local.html',
+    tema: 'SEO local',
+    fecha: '2025-10-14',
+    titulo: 'Más allá del escaparate: redes sociales y publicidad local para atraer clientes de tu zona',
+    resumen: 'Cómo conectar con los vecinos de tu zona y atraer clientes nuevos con redes sociales y anuncios por zona.',
   },
   {
     url: 'articulo-seo-post-fiestas.html',
